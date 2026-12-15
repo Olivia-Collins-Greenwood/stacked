@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stacked app prototype</title>
+<meta name="claude:search" content="Clickable phone prototype of Stacked, a budgeting and savings league app that works like fantasy football. Track a monthly budget by category, log expenses and deposits, face a weekly savings matchup scored on percent of your own goal, check league standings and try the Stacked+ upgrade. Navy, green and gold with sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-sized app, money summary first, bottom tabs, bottom sheets for actions. Single theme by choice: the brand's navy world. */
+:root{--navy:#0D1A30;--navy2:#16294A;--navy3:#1D3359;--line:#25406D;--green:#22B565;--gold:#F4B93A;--ink:#F3F6FB;--mute:#9FB0CC;--red:#F0705C;
+ --disp:"Bricolage Grotesque","Arial Black",sans-serif;--body:"DM Sans",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#060D1A;color:var(--ink);font-family:var(--body);font-size:15px;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.phone{width:100%;height:100%;max-width:400px;max-height:840px;background:var(--navy);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media (min-width:480px) and (min-height:700px){.phone{border-radius:38px;border:8px solid #1B2A45;box-shadow:0 30px 80px rgba(0,0,0,.6)}}
+.top{display:flex;align-items:center;gap:8px;padding:14px 18px 10px}
+.brand{font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex:1}
+.brand svg{width:24px;height:24px}
+.tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#1B1400;padding:3px 7px;border-radius:4px}
+.plan{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--mute)}
+.plan.on{border-color:var(--gold);color:var(--gold)}
+.main{flex:1;overflow-y:auto;padding:4px 18px 20px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--disp);font-weight:800;font-size:25px;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-family:var(--disp);font-weight:600;font-size:16px;margin:0}
+p{margin:0;line-height:1.45}
+.mute{color:var(--mute)}.small{font-size:12.5px}.num{font-variant-numeric:tabular-nums}
+.card{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left}
+button.card{width:100%}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.btn{background:var(--green);color:#04210F;font-weight:700;border-radius:12px;padding:13px 16px;text-align:center;width:100%}
+.btn.gold{background:var(--gold);color:#1B1400}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-family:var(--disp);font-weight:800;font-size:30px;line-height:1}
+.link{color:var(--green);font-weight:700;font-size:12.5px}
+.up{color:var(--green)}.down{color:var(--red)}
+/* avatars and icons */
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);flex:none}
+.av.me{background:var(--green);color:#04210F}.av.s{width:32px;height:32px;font-size:13px}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;color:#08142A}
+/* matchup */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.vs .av{margin:0 auto 6px}
+.score{font-family:var(--disp);font-weight:800;font-size:38px;line-height:1}
+.lead{color:var(--gold)}
+.bar{height:8px;border-radius:99px;background:#0A1528;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--green);transition:width .5s}
+.bar.them i{background:var(--mute)}.bar.warn i{background:var(--gold)}.bar.over i{background:var(--red)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:700;text-align:center;white-space:nowrap}
+.chip.on{background:var(--green);border-color:var(--green);color:#04210F}
+.pill{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px}
+.pill.w{background:rgba(34,181,101,.18);color:var(--green)}.pill.l{background:rgba(240,112,92,.18);color:var(--red)}
+/* lists */
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0;padding-bottom:0}.li:first-child{padding-top:0}
+.li div{min-width:0}.li b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{display:grid;grid-template-columns:22px 1fr 44px 52px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.st:last-child{border:0}.st.me{color:var(--gold);font-weight:700}
+.st.head{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;padding-top:0}
+.r{text-align:right}
+/* charts */
+.ring{width:92px;height:92px;flex:none}
+.donut{width:120px;height:120px;flex:none}
+.legend{display:flex;flex-direction:column;gap:5px;font-size:12.5px;flex:1}
+.dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:6px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:70px}
+.bars div{flex:1;background:var(--green);border-radius:4px 4px 0 0;min-height:4px}.bars div.cur{background:var(--gold)}
+/* locked, toast, tabs */
+.lock{position:relative}
+.lock .veil{position:absolute;inset:0;background:rgba(13,26,48,.84);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:14px}
+.feat{display:flex;gap:10px;align-items:flex-start}.feat b{color:var(--gold)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#0A1528}
+.tabs button{padding:10px 0 12px;font-size:11px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabs button[aria-current=true]{color:var(--green)}
+.tabs svg{width:20px;height:20px}
+.toast{position:absolute;left:18px;right:18px;bottom:76px;background:var(--gold);color:#1B1400;font-weight:700;padding:12px 14px;border-radius:12px;text-align:center;animation:up .25s;z-index:5}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+/* sheets and forms */
+.scrim{position:absolute;inset:0;background:rgba(3,8,18,.6);display:flex;align-items:flex-end;z-index:4}
+.sheet{width:100%;max-height:88%;overflow-y:auto;background:var(--navy2);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px;animation:up .25s}
+label{font-size:12.5px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;gap:6px}
+input,select{font:inherit;color:var(--ink);background:#0A1528;border:1px solid var(--line);border-radius:10px;padding:12px;width:100%}
+.sw{width:40px;height:24px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:left .2s}
+.sw[aria-pressed=true]{background:var(--green)}.sw[aria-pressed=true]::after{left:19px}
+.onb{flex:1;display:flex;flex-direction:column;gap:16px;padding:26px 22px 22px;overflow-y:auto}
+.logo{width:74px;height:74px}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:4px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--green)}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(244,185,58,.14);color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script>
+const MARK='<rect x="2" y="13" width="5" height="9" rx="1.2" fill="#22B565"/><rect x="9.5" y="8" width="5" height="14" rx="1.2" fill="#22B565"/><rect x="17" y="2" width="5" height="20" rx="1.2" fill="#F4B93A"/>';
+const LOGO='<svg class="logo" viewBox="0 0 74 74" aria-hidden="true"><rect width="74" height="74" rx="18" fill="#16294A"/><g transform="translate(13 13) scale(2)">'+MARK+'</g></svg>';
+const sv=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const IC={h:sv('<path d="M4 11l8-7 8 7v9H4z"/>'),m:sv('<path d="M5 4v16M19 4v16M5 12h14"/>'),l:sv('<path d="M6 20v-6M12 20V4M18 20v-10"/>'),
+ b:sv('<circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/>'),p:sv('<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>')};
+const CATS=[['Food and dining','F','#F4B93A',180,126.4],['Groceries','G','#22B565',120,84.15],['Gas and rides','R','#6FA8FF',60,41],['Fun','U','#C58BFF',80,72.5],['Subscriptions','S','#FF9E7A',30,26.98],['Shopping','H','#5FD6D0',60,38]];
+const S={screen:'app',step:0,tab:'h',plus:false,toast:'',sheet:'',filter:'all',remind:true,hide:true,
+ name:'Olivia',goalName:'Spring break trip',goal:400,weeks:10,week:6,savedBefore:190,thisWeek:30,checking:612.4,income:840,
+ opp:{n:'Jordan',pct:78},
+ cats:CATS.map(c=>({n:c[0],i:c[1],c:c[2],b:c[3],s:c[4]})),
+ tx:[['Coffee shop','Food and dining',-5.75,'Today'],['Stacked deposit','Saving',-10,'Wed'],['Grocery store','Groceries',-32.18,'Wed'],['Gas station','Gas and rides',-28,'Tue'],['Stacked deposit','Saving',-20,'Mon'],['Movie night','Fun',-14.5,'Sun'],['Campus job paycheck','Income',420,'Fri'],['Music subscription','Subscriptions',-5.99,'Fri'],['Bookstore','Shopping',-22.4,'Thu']],
+ league:[['Maya',4,1,112],['Jordan',3,2,78],['Tess',3,2,95],['Cole',2,3,60],['Priya',2,3,88],['Sam',1,4,40],['Ben',1,4,25]],
+ sched:[[1,'Sam',100,62,1],[2,'Maya',75,120,0],[3,'Cole',125,80,1],[4,'Tess',50,90,0],[5,'Ben',125,45,1]],
+ chat:[['Maya','112% this week, who\'s catching me'],['Cole','rent week, don\'t look at my score'],['Tess','Jordan you are going DOWN next week']]};
+const $=s=>document.querySelector(s);
+const target=()=>S.goal/S.weeks, pct=()=>Math.round(S.thisWeek/target()*100);
+const $$=n=>'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const spent=()=>S.cats.reduce((a,c)=>a+c.s,0), budget=()=>S.cats.reduce((a,c)=>a+c.b,0);
+const catOf=n=>S.cats.find(c=>c.n===n);
+const ico=t=>{const c=catOf(t[1]);return c?`<span class="ico" style="background:${c.c}">${c.i}</span>`:t[1]==='Income'?'<span class="ico" style="background:#22B565">$</span>':'<span class="ico" style="background:#F4B93A">'+'<svg viewBox="0 0 24 24" width="18" height="18">'+MARK.replace(/#22B565|#F4B93A/g,'#08142A')+'</svg></span>'};
+function toast(t){S.toast=t;render();clearTimeout(S.tt);S.tt=setTimeout(()=>{S.toast='';const e=$('.toast');if(e)e.remove()},2400)}
+function deposit(a){S.thisWeek+=a;S.checking-=a;S.tx.unshift(['Stacked deposit','Saving',-a,'Today']);S.sheet='';const p=pct();
+ toast(p>S.opp.pct?'+'+$$(a)+' saved. You lead '+p+'% to '+S.opp.pct+'%':'+'+$$(a)+' saved. '+(S.opp.pct-p)+' points behind '+S.opp.n)}
+function expense(a,n,where){const c=catOf(n);c.s+=a;S.checking-=a;S.tx.unshift([where||'Purchase',n,-a,'Today']);S.sheet='';
+ toast(c.s>c.b?n+' is over budget by '+$$(c.s-c.b):$$(c.b-c.s)+' left in '+n)}
+const txRow=t=>`<div class="li">${ico(t)}<div style="flex:1"><b>${esc(t[0])}</b><span class="small mute">${esc(t[1])} · ${t[3]}</span></div><span class="num ${t[2]>0?'up':''}">${t[2]>0?'+':'-'}${$$(t[2])}</span></div>`;
+function ring(p,size){const c=2*Math.PI*40;return `<svg class="${size}" viewBox="0 0 100 100" role="img" aria-label="${p}% of goal"><circle cx="50" cy="50" r="40" fill="none" stroke="#0A1528" stroke-width="11"/><circle cx="50" cy="50" r="40" fill="none" stroke="#22B565" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" fill="#F3F6FB" font-family="Bricolage Grotesque,Arial" font-weight="800" font-size="22">${p}%</text></svg>`}
+function donut(){const c=2*Math.PI*40,tot=spent();let off=0;
+ return `<svg class="donut" viewBox="0 0 100 100" role="img" aria-label="Spending by category">${S.cats.map(k=>{const len=c*k.s/tot,s=`<circle cx="50" cy="50" r="40" fill="none" stroke="${k.c}" stroke-width="13" stroke-dasharray="${Math.max(len-1.5,0)} ${c}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`;off+=len;return s}).join('')}<text x="50" y="48" text-anchor="middle" fill="#9FB0CC" font-size="8" font-family="DM Sans,Arial">spent</text><text x="50" y="62" text-anchor="middle" fill="#F3F6FB" font-family="Bricolage Grotesque,Arial" font-weight="800" font-size="15">${$$(Math.round(tot))}</text></svg>`}
+function home(){const tot=S.savedBefore+S.thisWeek,gp=Math.min(100,Math.round(tot/S.goal*100)),p=pct(),left=budget()-spent();
+ return `<div><p class="mute small">Tuesday, week ${S.week}</p><h1>Hey ${esc(S.name)}</h1></div>
+ <div class="card"><div class="row">${ring(gp,'ring')}<div><div class="eyebrow">${esc(S.goalName)}</div><div class="big num">${$$(tot)}</div><p class="small mute">of ${$$(S.goal)} goal · private</p></div></div>
+  <div class="grid2"><button class="btn" data-sheet="dep">Add savings</button><button class="btn ghost" data-sheet="exp">Add expense</button></div></div>
+ <button class="card" data-tab="m"><div class="row"><span class="eyebrow">This week's matchup</span><span class="sp"></span><span class="link">Open</span></div>
+  <div class="row"><span class="av me s">${esc(S.name[0])}</span><b class="num ${p>S.opp.pct?'lead':''}">${p}%</b><span class="mute small">vs</span><b class="num ${p>S.opp.pct?'':'lead'}">${S.opp.pct}%</b><span class="av s">J</span><span class="sp"></span><span class="pill ${p>S.opp.pct?'w':'l'}">${p>S.opp.pct?'Winning':'Losing'}</span></div></button>
+ <div class="grid2"><div class="card"><span class="eyebrow">Left to spend</span><span class="big num" style="font-size:24px">${$$(Math.round(left))}</span><span class="small mute">this month</span></div>
+  <div class="card"><span class="eyebrow">Checking</span><span class="big num" style="font-size:24px">${$$(S.checking)}</span><span class="small mute">sample account</span></div></div>
+ <div class="card"><div class="eyebrow">Heads up</div>
+  <div class="li"><span class="ico" style="background:#22B565">$</span><div style="flex:1"><b>Paycheck Friday</b><span class="small mute">Save ${$$(target())} first to hit 100% next week</span></div></div>
+  <div class="li"><span class="ico" style="background:#C58BFF">U</span><div style="flex:1"><b>Fun is at ${Math.round(catOf('Fun').s/catOf('Fun').b*100)}% of budget</b><span class="small mute">${$$(Math.max(0,catOf('Fun').b-catOf('Fun').s))} left with 2 weeks to go</span></div></div></div>
+ <div class="card"><div class="row"><h2>Recent activity</h2><span class="sp"></span><button class="link" data-tab="b">See all</button></div>${S.tx.slice(0,4).map(txRow).join('')}</div>`}
+function matchup(){const p=pct(),o=S.opp.pct,win=p>o;
+ return `<div><div class="eyebrow">Week ${S.week} of ${S.weeks} · K-State Roommates</div><h1>${win?'You\'re winning the week':'You\'re down this week'}</h1></div>
+ <div class="card"><div class="vs"><div><div class="av me">${esc(S.name[0])}</div><div class="small">You · 3-2</div><div class="score num ${win?'lead':''}">${p}%</div></div><div class="mute small">vs</div>
+  <div><div class="av">J</div><div class="small">${S.opp.n} · 3-2</div><div class="score num ${win?'':'lead'}">${o}%</div></div></div>
+  <div class="bar"><i style="width:${Math.min(p,130)/1.3}%"></i></div><div class="bar them"><i style="width:${o/1.3}%"></i></div>
+  <p class="small mute">Score = how much of your own weekly target you saved. Yours is ${$$(target())}. ${S.opp.n} only sees your percent, never your dollars.</p>
+  <div class="row small"><span class="mute">Week ends Sunday 11:59 pm</span><span class="sp"></span><span>${$$(S.thisWeek)} of ${$$(target())}</span></div></div>
+ <div class="card"><h2>Add to savings</h2><div class="chips">${[5,10,20].map(a=>`<button class="chip" data-dep="${a}">+$${a}</button>`).join('')}<button class="chip" data-sheet="dep">Other</button></div>
+  <p class="small mute">Prototype: deposits are typed in, no bank is linked.</p></div>
+ <div class="card"><h2>Your season</h2>${S.sched.map(w=>`<div class="li"><span class="mute small num" style="width:46px">Week ${w[0]}</span><div style="flex:1"><b>vs ${w[1]}</b></div><span class="num small">${w[2]}% - ${w[3]}%</span><span class="pill ${w[4]?'w':'l'}">${w[4]?'W':'L'}</span></div>`).join('')}
+  <div class="li"><span class="mute small num" style="width:46px">Week 7</span><div style="flex:1"><b>vs Priya</b></div><span class="small mute">Up next</span></div></div>`}
+function league(){const p=pct(),me=[S.name+' (you)',3,2,p];
+ const rows=[...S.league.map(r=>[...r,0]),[...me,1]].sort((a,b)=>b[1]-a[1]||b[3]-a[3]);
+ const games=[['You',p,'Jordan',78],['Maya',112,'Sam',40],['Tess',95,'Priya',88],['Cole',60,'Ben',25]];
+ return `<div><div class="eyebrow">8 players · 10-week season</div><h1>K-State Roommates</h1></div>
+ <div class="card" style="gap:0"><div class="st head"><span>#</span><span>Player</span><span class="r">W-L</span><span class="r">Week</span></div>
+ ${rows.map((r,i)=>`<div class="st ${r[4]?'me':''}"><span class="num">${i+1}</span><span>${esc(r[0])}</span><span class="r num">${r[1]}-${r[2]}</span><span class="r num">${r[3]}%</span></div>`).join('')}</div>
+ <p class="small mute">Only percents show here. Nobody sees anyone's balance or goal amount.</p>
+ <div class="card"><h2>Week ${S.week} scoreboard</h2>${games.map(g=>`<div class="li small"><span style="flex:1" class="${g[1]>g[3]?'':'mute'}">${g[0]} <b class="num" style="display:inline">${g[1]}%</b></span><span class="mute">vs</span><span style="flex:1;text-align:right" class="${g[3]>g[1]?'':'mute'}"><b class="num" style="display:inline">${g[3]}%</b> ${g[2]}</span></div>`).join('')}</div>
+ <div class="card"><div class="row"><h2>League chat</h2><span class="sp"></span><span class="small mute">sample</span></div>${S.chat.map(c=>`<p class="small"><b>${esc(c[0])}:</b> ${esc(c[1])}</p>`).join('')}
+  <div class="row"><input id="chat" placeholder="Talk some trash" aria-label="Message"><button class="btn" style="width:auto" data-chat="1">Send</button></div></div>
+ <div class="card"><div class="eyebrow">Sponsored league · sample</div><h2>Campus Credit Union Cup</h2><p class="small mute">Banks can sponsor leagues at a college. Top saver this month wins a $50 prize.</p><button class="btn ghost" data-toast="Joined the Campus Credit Union Cup (sample)">Join league</button></div>
+ <button class="btn ghost" data-toast="Invite link copied (sample)">Invite a friend</button>`}
+function budgetTab(){const sp=spent(),bg=budget(),sav=S.thisWeek+70;
+ const list=S.tx.filter(t=>S.filter==='all'||(S.filter==='save'?t[1]==='Saving':t[1]!=='Saving'&&t[2]<0));
+ return `<div><div class="eyebrow">December budget</div><h1>${$$(Math.round(bg-sp))} left to spend</h1></div>
+ <div class="card"><div class="row">${donut()}<div class="legend">${S.cats.map(c=>`<span><i class="dot" style="background:${c.c}"></i>${c.n}</span>`).join('')}</div></div>
+  <div class="grid2 small"><span><span class="mute">Income</span><br><b class="num">${$$(S.income)}</b></span><span><span class="mute">Saved this month</span><br><b class="num up">${$$(sav)}</b></span></div></div>
+ <div class="card"><div class="row"><h2>Categories</h2><span class="sp"></span><button class="link" data-sheet="exp">Add expense</button></div>
+ ${S.cats.map(c=>{const r=c.s/c.b;return `<div><div class="row small" style="margin-bottom:5px"><span class="ico" style="background:${c.c};width:26px;height:26px;border-radius:8px;font-size:11px">${c.i}</span><span>${c.n}</span><span class="sp"></span><span class="num ${r>1?'down':''}">${$$(c.s)} <span class="mute">of ${$$(c.b)}</span></span></div><div class="bar ${r>1?'over':r>.85?'warn':''}"><i style="width:${Math.min(100,r*100)}%"></i></div></div>`}).join('')}</div>
+ <div class="card"><h2>Transactions</h2><div class="chips">${[['all','All'],['spend','Spending'],['save','Saving']].map(f=>`<button class="chip ${S.filter===f[0]?'on':''}" data-filter="${f[0]}">${f[1]}</button>`).join('')}</div>${list.map(txRow).join('')}</div>
+ <p class="small mute">Sample transactions. In the real app these would come from a linked bank or be typed in.</p>`}
+function plus(){const lock=!S.plus?`<div class="veil"><b>Stacked+ only</b><span class="small mute">Turn on the demo above to see it</span></div>`:'';
+ return `<div><div class="eyebrow">Upgrade</div><h1>Stacked+ <span class="lead">$4.99</span> a month</h1></div>
+ <div class="card"><div class="feat"><b>1</b><p class="small">Playoffs and a league trophy at the end of the season</p></div>
+  <div class="feat"><b>2</b><p class="small">Stats: streaks, best week and your season chart</p></div>
+  <div class="feat"><b>3</b><p class="small">Custom leagues with more than 8 players</p></div>
+  <button class="btn gold" data-plus="1">${S.plus?'Switch back to Free':'Try Stacked+ (demo)'}</button><p class="small mute">The free version always includes your budget, leagues, matchups and standings.</p></div>
+ <div class="card lock"><h2>Your season</h2><div class="bars">${S.sched.map(h=>`<div style="height:${h[2]/1.3}%"></div>`).join('')}<div class="cur" style="height:${Math.min(130,pct())/1.3}%"></div></div>
+  <div class="grid2 small"><span><span class="mute">Streak</span><br><b>3 weeks saving</b></span><span><span class="mute">Best week</span><br><b>125% of target</b></span></div>${lock}</div>
+ <div class="card lock"><h2>Playoff picture</h2><p class="small">Top 4 make it, with 4 weeks left in the season.</p>${['Maya','You','Tess','Jordan'].map((n,i)=>`<div class="li small"><span class="num mute">${i+1}</span><b style="flex:1">${n}</b><span class="pill w">In</span></div>`).join('')}${lock}</div>`}
+function sheet(){if(!S.sheet)return '';let b='';
+ if(S.sheet==='dep')b=`<h2>Add to savings</h2><p class="small mute">Counts toward ${esc(S.goalName)} and this week's matchup.</p><label>Amount ($)<input id="s-amt" type="number" min="1" value="15" inputmode="decimal"></label><button class="btn" data-save="dep">Save it</button>`;
+ if(S.sheet==='exp')b=`<h2>Add an expense</h2><label>Amount ($)<input id="s-amt" type="number" min="1" value="12" inputmode="decimal"></label><label>Where?<input id="s-where" value="Lunch on campus"></label><label>Category<select id="s-cat">${S.cats.map(c=>`<option>${c.n}</option>`).join('')}</select></label><button class="btn" data-save="exp">Add expense</button>`;
+ if(S.sheet==='me')b=`<div class="row"><span class="av me">${esc(S.name[0])}</span><div><h2>${esc(S.name)}</h2><span class="badge">Founding Member</span></div></div>
+  <div class="li"><div style="flex:1"><b>Weekly reminder</b><span class="small mute">Nudge me on payday</span></div><button class="sw" data-sw="remind" aria-pressed="${S.remind}" aria-label="Weekly reminder"></button></div>
+  <div class="li"><div style="flex:1"><b>Keep my dollars private</b><span class="small mute">League only sees percents</span></div><button class="sw" data-sw="hide" aria-pressed="${S.hide}" aria-label="Keep my dollars private"></button></div>
+  <div class="li"><div style="flex:1"><b>Plan</b><span class="small mute">${S.plus?'Stacked+ demo':'Free'}</span></div></div>
+  <button class="btn ghost" data-go="onb">Replay sign-up</button>`;
+ return `<div class="scrim" data-close="1"><div class="sheet" role="dialog" aria-modal="true">${b}<button class="btn ghost" data-close="1">Close</button></div></div>`}
+function onb(){const d=`<div class="dots">${[0,1,2].map(i=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>`;
+ if(S.step===0)return `<div class="onb">${LOGO}<h1>Save like you're trying to win.</h1><p class="mute">Stacked is a budget app with a league built in. You and your friends compete each week to see who saves the most of their own goal.</p><span class="sp"></span>${d}<button class="btn" data-step="1">Get started</button><button class="btn ghost" data-go="app">I already have an account</button></div>`;
+ if(S.step===1)return `<div class="onb"><h1>Set your goal</h1><p class="mute">This stays private. Your league only sees your percent.</p>
+  <label>Your first name<input id="f-name" value="${esc(S.name)}"></label><label>What are you saving for?<input id="f-goal" value="${esc(S.goalName)}"></label><label>How much? ($)<input id="f-amt" type="number" min="10" value="${S.goal}"></label>
+  <p class="small mute">A season is 10 weeks, so your weekly target is your goal divided by 10.</p><span class="sp"></span>${d}<button class="btn" data-step="2">Next</button></div>`;
+ return `<div class="onb"><h1>Join your league</h1><p class="mute">Your weekly target is <b class="lead">${$$(target())}</b>. Hit more of it than your opponent and you win the week.</p>
+  <div class="card"><div class="eyebrow">Invited by Maya</div><h2>K-State Roommates</h2><p class="small mute">8 players · 10-week season · free</p></div><span class="sp"></span>${d}<button class="btn" data-go="app">Join league</button></div>`}
+function render(){const a=$('#app'),head=`<span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true">${MARK}</svg>Stacked</span><span class="tag">Prototype</span>`;
+ if(S.screen==='onb'){a.innerHTML=`<div class="top">${head}</div>`+onb();return}
+ const tabs=[['h','Home'],['m','Matchup'],['l','League'],['b','Budget'],['p','Stacked+']],y=$('.main')?$('.main').scrollTop:0;
+ a.innerHTML=`<div class="top">${head}<span class="plan ${S.plus?'on':''}">${S.plus?'Stacked+':'Free'}</span><button class="av me s" data-sheet="me" aria-label="Profile and settings">${esc(S.name[0])}</button></div>
+ <div class="main">${{h:home,m:matchup,l:league,b:budgetTab,p:plus}[S.tab]()}</div>
+ <nav class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" aria-current="${S.tab===t[0]}">${IC[t[0]]}${t[1]}</button>`).join('')}</nav>
+ ${sheet()}${S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:''}`;$('.main').scrollTop=y}
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
+ if(d.close){if(e.target.closest('.sheet')&&!e.target.closest('button'))return;S.sheet='';render()}
+ else if(d.tab){S.tab=d.tab;render();$('.main').scrollTop=0}
+ else if(d.dep)deposit(+d.dep)
+ else if(d.sheet){S.sheet=d.sheet;render()}
+ else if(d.save){const v=Math.round(+$('#s-amt').value*100)/100;if(!(v>0)){toast('Type an amount above $0');return}
+  if(d.save==='dep')deposit(v);else expense(v,$('#s-cat').value,$('#s-where').value.trim())}
+ else if(d.filter){S.filter=d.filter;render()}
+ else if(d.sw){S[d.sw]=!S[d.sw];render()}
+ else if(d.chat){const v=$('#chat').value.trim();if(v){S.chat.push(['You',v]);render()}}
+ else if(d.toast)toast(d.toast)
+ else if(d.plus){S.plus=!S.plus;toast(S.plus?'Stacked+ demo is on':'Back on the free plan')}
+ else if(d.step){if(d.step==='2'){S.name=$('#f-name').value.trim()||'You';S.goalName=$('#f-goal').value.trim()||'My goal';const v=+$('#f-amt').value;S.goal=v>=10?v:400;S.savedBefore=Math.round(S.goal*.475);S.thisWeek=Math.round(target()*.75)}S.step=+d.step;render()}
+ else if(d.go){S.screen=d.go;S.step=0;S.tab='h';S.sheet='';render()}});
+render();
+</script>
+</body>
+</html>
